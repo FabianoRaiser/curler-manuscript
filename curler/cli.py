@@ -8,7 +8,7 @@ from collections.abc import Sequence
 from typing import TextIO
 
 from . import __version__
-from .fetcher import FetchError, fetch
+from .fetcher import DEFAULT_TIMEOUT, DEFAULT_USER_AGENT, FetchError, fetch
 from .renderer import format_body
 from .repl import run_repl
 from .url import UrlError, normalize_url
@@ -75,6 +75,20 @@ def build_parser() -> argparse.ArgumentParser:
         metavar="FILE",
         help="read and write cookies using the same file (-b and -c)",
     )
+    parser.add_argument(
+        "--timeout",
+        type=int,
+        default=DEFAULT_TIMEOUT,
+        metavar="SECONDS",
+        help=f"max time for the request in seconds (default: {DEFAULT_TIMEOUT}; 0 = no limit)",
+    )
+    parser.add_argument(
+        "-A",
+        "--user-agent",
+        default=DEFAULT_USER_AGENT,
+        metavar="STRING",
+        help=f"User-Agent header (default: {DEFAULT_USER_AGENT})",
+    )
     return parser
 
 
@@ -112,6 +126,8 @@ def main(
             headers=args.header,
             cookie=cookie,
             cookie_jar=cookie_jar,
+            timeout=args.timeout,
+            user_agent=args.user_agent,
         )
     except (UrlError, FetchError) as exc:
         print(f"curler: {exc}", file=error)

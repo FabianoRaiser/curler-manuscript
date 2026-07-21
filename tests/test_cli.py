@@ -3,7 +3,8 @@ from io import StringIO
 from unittest.mock import patch
 
 import curler.cli
-from curler.fetcher import FetchResult
+from curler import __version__
+from curler.fetcher import DEFAULT_TIMEOUT, DEFAULT_USER_AGENT, FetchResult
 
 SIMPLE_HTML = "<html><body>Hello</body></html>"
 NESTED_HTML = "<html><body>Hello</body></html>"
@@ -144,6 +145,8 @@ class CliTest(unittest.TestCase):
             headers=["Accept: application/json"],
             cookie=None,
             cookie_jar=None,
+            timeout=DEFAULT_TIMEOUT,
+            user_agent=DEFAULT_USER_AGENT,
         )
     
     def test_multiple_header_flags_are_passed_to_fetch(self):
@@ -172,6 +175,8 @@ class CliTest(unittest.TestCase):
             headers=["Accept: application/json", "X-Debug: 1"],
             cookie=None,
             cookie_jar=None,
+            timeout=DEFAULT_TIMEOUT,
+            user_agent=DEFAULT_USER_AGENT,
         )
 
     def test_cookie_flags_are_passed_to_fetch(self):
@@ -199,6 +204,8 @@ class CliTest(unittest.TestCase):
             headers=None,
             cookie="jar.txt",
             cookie_jar="jar.txt",
+            timeout=DEFAULT_TIMEOUT,
+            user_agent=DEFAULT_USER_AGENT,
         )
 
 
@@ -220,7 +227,10 @@ class CliTest(unittest.TestCase):
             headers=None,
             cookie="jar.txt",
             cookie_jar="jar.txt",
+            timeout=DEFAULT_TIMEOUT,
+            user_agent=DEFAULT_USER_AGENT,
         )
+
 
     def test_jar_conflicts_with_cookie_flags(self):
         with self.assertRaises(SystemExit):
@@ -230,6 +240,58 @@ class CliTest(unittest.TestCase):
                 error=StringIO(),
             )
 
+
+    def test_timeout_and_user_agent_flags_are_passed_to_fetch(self):
+        with patch(
+            "curler.cli.fetch",
+            return_value=FetchResult(
+                url="https://example.com",
+                headers="HTTP/2 200\n\n",
+                body=SIMPLE_HTML,
+            ),
+        ) as mock_fetch:
+            code = curler.cli.main(
+                ["--timeout", "10", "-A", "Curler-CLI/1.0", "example.com"],
+                output=StringIO(),
+                error=StringIO(),
+            )
+
+        self.assertEqual(code, 0)
+        mock_fetch.assert_called_once_with(
+            "https://example.com",
+            headers=None,
+            cookie=None,
+            cookie_jar=None,
+            timeout=10,
+            user_agent="Curler-CLI/1.0",
+        )
+
+    
+    def test_timeout_zero_is_passed_to_fetch(self):
+        with patch(
+            "curler.cli.fetch",
+            return_value=FetchResult(
+                url="https://example.com",
+                headers="HTTP/2 200\n\n",
+                body=SIMPLE_HTML,
+            ),
+        ) as mock_fetch:
+            code = curler.cli.main(
+                ["--timeout", "0", "example.com"],
+                output=StringIO(),
+                error=StringIO(),
+            )
+
+        self.assertEqual(code, 0)
+        mock_fetch.assert_called_once_with(
+            "https://example.com",
+            headers=None,
+            cookie=None,
+            cookie_jar=None,
+            timeout=0.0,
+            user_agent=f"Curler-CLI/{__version__}",
+        )
+        
 
 if __name__ == "__main__":
     unittest.main()
