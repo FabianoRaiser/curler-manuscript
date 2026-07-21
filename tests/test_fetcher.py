@@ -2,21 +2,20 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from curler.fetcher import FetchError, build_curl_command, fetch, split_headers_and_body
+from curler.fetcher import (
+    FetchError,
+    _curl_prefix,
+    build_curl_command,
+    fetch,
+    split_headers_and_body,
+)
 
 
 class FetcherTest(unittest.TestCase):
     def test_build_curl_command_follows_redirects_and_captures_headers(self):
         self.assertEqual(
             build_curl_command("https://example.com"),
-            [
-                "curl",
-                "-L",
-                "-sS",
-                "-D",
-                "-",
-                "-o",
-                "-",
+            _curl_prefix() + [
                 "https://example.com",
             ],
         )
@@ -132,13 +131,7 @@ class FetcherTest(unittest.TestCase):
                 headers=["Accept: application/json", "X-Debug: 1"],
             ),
             [
-                "curl",
-                "-L",
-                "-sS",
-                "-D",
-                "-",
-                "-o",
-                "-",
+                *_curl_prefix(),
                 "-H", "Accept: application/json",
                 "-H", "X-Debug: 1",
                 "https://example.com",
@@ -153,13 +146,7 @@ class FetcherTest(unittest.TestCase):
                 cookie_jar="jar.txt",
             ),
             [
-                "curl",
-                "-L",
-                "-sS",
-                "-D",
-                "-",
-                "-o",
-                "-",
+                *_curl_prefix(),
                 "-b", "jar.txt",
                 "-c", "jar.txt",
                 "https://example.com",
@@ -173,13 +160,7 @@ class FetcherTest(unittest.TestCase):
                 cookie="SESSION=1234567890",
             ),
             [
-                "curl",
-                "-L",
-                "-sS",
-                "-D",
-                "-",
-                "-o",
-                "-",
+                *_curl_prefix(),
                 "-b", "SESSION=1234567890",
                 "https://example.com",
             ]
@@ -192,14 +173,44 @@ class FetcherTest(unittest.TestCase):
                 cookie_jar="jar.txt",
             ),
             [
-                "curl",
-                "-L",
-                "-sS",
-                "-D",
-                "-",
-                "-o",
-                "-",
+                *_curl_prefix(),
                 "-c", "jar.txt",
+                "https://example.com",
+            ]
+        )
+
+    def test_build_curl_command_includes_timeout_flag(self):
+        self.assertEqual(
+            build_curl_command(
+                "https://example.com",
+                timeout=10,
+            ),
+            [
+                *_curl_prefix(timeout=10),
+                "https://example.com",
+            ]
+        )
+
+    def test_build_curl_command_includes_user_agent_flag(self):
+        self.assertEqual(
+            build_curl_command(
+                "https://example.com",
+                user_agent="Curler/1.0",
+            ),
+            [
+                *_curl_prefix(user_agent="Curler/1.0"),
+                "https://example.com",
+            ]
+        )
+    def test_build_curl_command_includes_timeout_and_user_agent_flags(self):
+        self.assertEqual(
+            build_curl_command(
+                "https://example.com",
+                timeout=10,
+                user_agent="Curler/1.0",
+            ),
+            [
+                *_curl_prefix(timeout=10, user_agent="Curler/1.0"),
                 "https://example.com",
             ]
         )

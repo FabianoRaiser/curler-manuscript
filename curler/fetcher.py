@@ -7,6 +7,11 @@ import shutil
 import subprocess
 from dataclasses import dataclass
 
+from . import __version__
+
+DEFAULT_TIMEOUT = 30
+DEFAULT_USER_AGENT = f"Curler-CLI/{__version__}"
+
 
 class FetchError(RuntimeError):
     """Raised when curl cannot complete a request."""
@@ -27,15 +32,36 @@ CHARSET_ALIASES = {
     "windows-1252": "cp1252",
 }
 
+def _curl_prefix(
+    *,
+    timeout: int | float = DEFAULT_TIMEOUT,
+    user_agent: str = DEFAULT_USER_AGENT,
+) -> list[str]:
+    """Build the prefix for curl commands."""
+    return [
+        "curl",
+        "-L",
+        "-sS",
+        "-D",
+        "-",
+        "-o",
+        "-",
+        "--max-time",
+        str(timeout),
+        "-A",
+        user_agent,
+    ]
 
 def build_curl_command(
     url: str,
     headers: list[str] | None = None,
     cookie: str | None = None,
-    cookie_jar: str | None = None
+    cookie_jar: str | None = None,
+    timeout: int | float = DEFAULT_TIMEOUT,
+    user_agent: str = DEFAULT_USER_AGENT, 
 ) -> list[str]:
-    """Build the curl command used by Manuscript."""
-    command = ["curl", "-L", "-sS", "-D", "-", "-o", "-"]
+    """Build the curl command used by Curler."""
+    command = _curl_prefix(timeout=timeout, user_agent=user_agent)
     for header in headers or []:
         command.extend(["-H", header])
     if cookie is not None:
@@ -123,14 +149,21 @@ def fetch(
     url: str,
     headers: list[str] | None = None,
     cookie: str | None = None,
-    cookie_jar: str | None = None
+    cookie_jar: str | None = None,
+    timeout: int | float = DEFAULT_TIMEOUT,
+    user_agent: str = DEFAULT_USER_AGENT,
 ) -> FetchResult:
     """Fetch a URL with curl, returning headers and raw body."""
     if shutil.which("curl") is None:
         raise FetchError("curl was not found. Install curl and try again.")
 
     command = build_curl_command(
-        url, headers=headers, cookie=cookie, cookie_jar=cookie_jar
+        url, 
+        headers=headers, 
+        cookie=cookie, 
+        cookie_jar=cookie_jar,
+        timeout=timeout,
+        user_agent=user_agent,
     )
     try:
         completed = subprocess.run(
