@@ -233,12 +233,18 @@ class CliTest(unittest.TestCase):
 
 
     def test_jar_conflicts_with_cookie_flags(self):
-        with self.assertRaises(SystemExit):
-            curler.cli.main(
-                ["--jar", "a.txt", "--cookie", "b.txt", "example.com"],
-                output=StringIO(),
-                error=StringIO(),
-            )
+        stderr = StringIO()
+        with patch("sys.stderr", stderr):
+            with self.assertRaises(SystemExit):
+                curler.cli.main(
+                    ["--jar", "a.txt", "--cookie", "b.txt", "example.com"],
+                    output=StringIO(),
+                    error=StringIO(),
+                )
+        self.assertIn(
+            "--jar cannot be used with --cookie or --cookie-jar",
+            stderr.getvalue(),
+        )
 
 
     def test_timeout_and_user_agent_flags_are_passed_to_fetch(self):
