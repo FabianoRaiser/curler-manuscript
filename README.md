@@ -102,6 +102,20 @@ curler --jar ./jar.txt example.com
 ```
 `--jar` is equivalent to `--cookie FILE --cookie-jar FILE`. Do not combine it with `-b`/`-c`
 
+Limit how long the request may take (default: 30 seconds; `0` = no limit):
+
+```bash
+curler --timeout 10 example.com
+curler --timeout 0 example.com
+```
+
+Set the User-Agent (default: `Curler-CLI/<version>`):
+
+```bash
+curler -A 'MeuBot/1.0' example.com
+curler --user-agent 'MeuBot/1.0' example.com
+```
+
 Print only response headers:
 
 ```bash
@@ -170,6 +184,8 @@ curler --headers example.com
 curler --pretty example.com
 curler --cookie-jar ./jar.txt example.com
 curler --cookie ./jar.txt example.com
+curler --timeout 10 example.com
+curler -A 'MeuBot/1.0' example.com
 curler
 ```
 
@@ -205,8 +221,8 @@ Commit the updated `CHANGELOG.md` before tagging. On tag push, the [release work
 
 ## Roadmap
 
-**Hardbound** (next edition) deepens curl — custom request headers, POST body, save, timeout/User-Agent — without a headless browser. See [`docs/curler-guide.md`](docs/curler-guide.md) for the edition roadmap.
+**Hardbound** (next edition) deepens curl — POST body, save — without a headless browser. See [`docs/curler-guide.md`](docs/curler-guide.md) for the edition roadmap.
 
 ## Limitations
 
-Paperback does not execute JavaScript. Client-rendered SPAs often return an empty shell — Curler detects this and warns you; that case stays out of scope (curl shows the HTTP document, not a JS runtime). It does not yet submit forms or save responses to files — those belong to Hardbound. Custom request headers (`-H` / `--header`) and cookies (`-b`/`--cookie`, `-c`/`--cookie-jar`) are already supported.
+Paperback does not execute JavaScript. Client-rendered SPAs often return an empty shell — Curler detects this and warns you; that case stays out of scope (curl shows the HTTP document, not a JS runtime). It does not yet submit forms or save responses to files — those belong to Hardbound. Custom request headers (`-H` / `--header`), cookies (`-b`/`--cookie`, `-c`/`--cookie-jar`), Timeout (`--timeout`) and User-Agent (`-A` / `--user-agent`) are already supported.

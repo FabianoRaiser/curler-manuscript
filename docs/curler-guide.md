@@ -90,6 +90,12 @@ Modo Manuscript: `curler --raw URL` ou `pretty` no REPL.
 | `--no-color` | Sem cores ANSI |
 | `--headers` | Só response headers |
 | `--include-headers` | Headers + body |
+| `-H` / `--header` | Header de request (`Name: value`); repetível |
+| `-b` / `--cookie` | Envia cookies (arquivo ou `NAME=VALUE`) |
+| `-c` / `--cookie-jar` | Grava cookies no arquivo |
+| `--jar FILE` | Lê e grava cookies no mesmo arquivo (`-b` + `-c`) |
+| `--timeout SECONDS` | Limite da request (default 30; `0` = sem limite) |
+| `-A` / `--user-agent` | User-Agent (default `Curler-CLI/<versão>`) |
 
 ---
 
@@ -169,6 +175,6 @@ O fetcher detecta charset em `Content-Type` e `<meta charset>`, com fallback UTF
   - [x] Headers de request (`-H`)
   - [ ] POST / body (`-X` / `--data`)
   - [x] Cookies / cookie-jar (`-b` / `-c`)
-  - [ ] Timeout e User-Agent
+  - [x] Timeout e User-Agent
   - [ ] Salvar resposta (`save` / `--output`)
 - [x] ~~Stagecraft / Blockbuster (headless)~~ — **rejeitados** ([ADR 0002](decisoes/0002-sem-headless.md))
