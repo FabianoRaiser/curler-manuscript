@@ -215,6 +215,40 @@ class FetcherTest(unittest.TestCase):
             ]
         )
 
+    def test_build_curl_command_includes_method(self):
+        self.assertEqual(
+            build_curl_command("https://example.com", method="POST"),
+            [*_curl_prefix(), "-X", "POST", "https://example.com"],
+        )
+
+    def test_build_curl_command_includes_data(self):
+        self.assertEqual(
+            build_curl_command("https://example.com", data="a=1"),
+            [*_curl_prefix(), "--data", "a=1", "https://example.com"],
+        )
+
+    def test_build_curl_command_includes_data_file(self):
+        self.assertEqual(
+            build_curl_command("https://example.com", data_file="data.txt"),
+            [*_curl_prefix(), "--data", "@data.txt", "https://example.com"],
+        )
+
+    def test_build_curl_command_includes_method_and_data(self):
+        self.assertEqual(
+            build_curl_command(
+                "https://example.com", 
+                method="PUT", 
+                data='{"a":1}',
+            ),
+            [
+                *_curl_prefix(),
+                "-X",
+                "PUT",
+                "--data", '{"a":1}',
+                "https://example.com",
+            ]
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

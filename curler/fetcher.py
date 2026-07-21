@@ -58,16 +58,25 @@ def build_curl_command(
     cookie: str | None = None,
     cookie_jar: str | None = None,
     timeout: int | float = DEFAULT_TIMEOUT,
-    user_agent: str = DEFAULT_USER_AGENT, 
+    user_agent: str = DEFAULT_USER_AGENT,
+    method: str | None = None,
+    data: str | None = None,
+    data_file: str | None = None,
 ) -> list[str]:
     """Build the curl command used by Curler."""
     command = _curl_prefix(timeout=timeout, user_agent=user_agent)
+    if method is not None:
+        command.extend(["-X", method])
     for header in headers or []:
         command.extend(["-H", header])
     if cookie is not None:
         command.extend(["-b", cookie])
     if cookie_jar is not None:
         command.extend(["-c", cookie_jar])
+    if data is not None:
+        command.extend(["--data", data])
+    if data_file is not None:
+        command.extend(["--data", f"@{data_file}"])
     command.append(url)
     return command
 
@@ -152,6 +161,9 @@ def fetch(
     cookie_jar: str | None = None,
     timeout: int | float = DEFAULT_TIMEOUT,
     user_agent: str = DEFAULT_USER_AGENT,
+    method: str | None = None,
+    data: str | None = None,
+    data_file: str | None = None,
 ) -> FetchResult:
     """Fetch a URL with curl, returning headers and raw body."""
     if shutil.which("curl") is None:
@@ -164,6 +176,9 @@ def fetch(
         cookie_jar=cookie_jar,
         timeout=timeout,
         user_agent=user_agent,
+        method=method,
+        data=data,
+        data_file=data_file,
     )
     try:
         completed = subprocess.run(
