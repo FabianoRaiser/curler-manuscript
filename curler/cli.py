@@ -89,7 +89,48 @@ def build_parser() -> argparse.ArgumentParser:
         metavar="STRING",
         help=f"User-Agent header (default: {DEFAULT_USER_AGENT})",
     )
+    parser.add_argument(
+        "-X",
+        "--method",
+        metavar="METHOD",
+        help="HTTP method to use (default: GET)",
+    )
+    parser.add_argument(
+        "--data",
+        metavar="DATA",
+        help="HTTP POST data to send",
+    )
+    parser.add_argument(
+        "--data-file",
+        metavar="FILE",
+        help="read request body from FILE (curl --data @FILE)",
+    )
     return parser
+
+
+def args_data_warnings_and_errors(
+    args: argparse.Namespace,
+    parser: argparse.ArgumentParser,
+    error: TextIO,
+) -> None:
+    if args.data is not None and args.data_file is not None:
+        parser.error("--data and --data-file cannot be used together")
+
+    has_body = args.data is not None or args.data_file is not None
+    method = args.method
+    if (
+        has_body
+        and method is not None
+        and method.upper() == "GET"
+    ):
+        print(
+            "curler: warning: GET with a request body is unusual; "
+            "use only for legacy/debug systems. ",
+            file=error,
+        )
+    
+    if args.url is None and (args.data is not None or args.data_file is not None):
+        parser.error("URL is required when using --data or --data-file")
 
 
 def main(
@@ -105,9 +146,11 @@ def main(
         parser.error("--headers and --include-headers cannot be used together")
     if args.headers and args.pretty:
         parser.error("--headers and --pretty cannot be used together")
+    args_data_warnings_and_errors(args, parser, error)
 
     if args.url is None:
         return run_repl(output=output, error=error)
+
 
     try:
         url = normalize_url(args.url)
@@ -128,6 +171,9 @@ def main(
             cookie_jar=cookie_jar,
             timeout=args.timeout,
             user_agent=args.user_agent,
+            method=args.method,
+            data=args.data,
+            data_file=args.data_file,
         )
     except (UrlError, FetchError) as exc:
         print(f"curler: {exc}", file=error)
