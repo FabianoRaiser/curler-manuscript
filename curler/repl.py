@@ -16,24 +16,25 @@ from .renderer import format_body
 from .url import UrlError, normalize_url
 
 HELP_TEXT = """Commands:
-  <url>             Fetch a URL and print a readable page
-  go <n>            Follow link number N from the current page
-  links             List links on the current page
-  back              Go back in history
-  forward           Go forward in history
-  headers           Show headers from the current page
-  raw               Reprint the raw HTML of the current page
-  pretty            Reprint the current page with readable HTML indentation
-  cookies           Show cookies in the session jar
-  clear-cookies     Clear the session cookie jar
-  help              Show this help
-  quit              Exit Curler
-  exit              Exit Curler
+  <url>                 Fetch a URL and print a readable page
+  go <n>                Follow link number N from the current page
+  links                 List links on the current page
+  post <url> <data>     Post data to a URL
+  back                  Go back in history
+  forward               Go forward in history
+  headers               Show headers from the current page
+  raw                   Reprint the raw HTML of the current page
+  pretty                Reprint the current page with readable HTML indentation
+  cookies               Show cookies in the session jar
+  clear-cookies         Clear the session cookie jar
+  help                  Show this help
+  quit                  Exit Curler
+  exit                  Exit Curler
 """
 
 
 InputFunc = Callable[[str], str]
-FetchFunc = Callable[[str], FetchResult]
+FetchFunc = Callable[..., FetchResult]
 
 
 PAGE_NOT_LOADED = "No page loaded."
@@ -165,6 +166,61 @@ def _cmd_clear_cookies(jar_path: str, output: TextIO) -> None:
     print("Cookies cleared.", file=output)
 
 
+def _cmd_post(command, do_fetch, push_result, error: TextIO) -> None:
+    # "post example.com/api a=1" -> ["post", "example.com/api", "a=1"]
+    parts = command.split(maxsplit=2)
+    if len(parts) != 3:
+        print("Usage: post <url> <data>", file=error)
+        return
+
+    _, raw_url, data = parts
+    try:
+        url = normalize_url(raw_url)
+        result = do_fetch(url, method="POST", data=data)
+    except (UrlError, FetchError) as exc:
+        print(f"curler: {exc}", file=error)
+        return
+    push_result(result)
+
+
+def _handle_command(
+    command: str,
+    *,
+    simple: dict,
+    current_page,
+    do_fetch,
+    push_result,
+    error: TextIO,
+) -> int | None:
+    """Retorna código de saída se deve encerrar; None se deve continuar."""
+    if not command:
+        return None
+    if command in ["quit", "exit"]:
+        return 0
+    if command in simple:
+        simple[command]()
+        return None
+    if command.startswith("go "):
+        _cmd_go(command, current_page, do_fetch, push_result, error)
+        return None
+    if command.startswith("post "):
+        _cmd_post(command, do_fetch, push_result, error)
+        return None
+    _cmd_fetch_url(command, do_fetch=do_fetch, push_result=push_result, error=error)
+    return None
+
+
+def _read_command(input_func, output) -> tuple[str | None, int | None]:
+    try:
+        return input_func("curler> ").strip(), None
+    except EOFError:
+        print(file=output)
+        return None, 0
+    except KeyboardInterrupt:
+        print(file=output)
+        return None, 130
+
+
 def run_repl(
     *,
     input_func: InputFunc = input,
@@ -176,9 +232,22 @@ def run_repl(
     """Run the Curler Paperback REPL."""
     history = History()
     jar_path, jar_owned = _session_jar(cookie_jar)
-    do_fetch = fetch_func or (
-        lambda url: fetch(url, cookie=jar_path, cookie_jar=jar_path)
-    )
+
+    def default_fetch(
+        url: str,
+        *,
+        method: str | None = None,
+        data: str | None = None,
+    ) -> FetchResult:
+        return fetch(
+            url, 
+            cookie=jar_path,
+            cookie_jar=jar_path,
+            method=method, 
+            data=data,
+            )
+        
+    do_fetch = fetch_func if fetch_func is not None else default_fetch
     print("Curler Paperback. Type help for commands.", file=output)
 
     def current_page():
@@ -215,25 +284,19 @@ def run_repl(
 
     try:
         while True:
-            try:
-                command = input_func("curler> ").strip()
-            except EOFError:
-                print(file=output)
-                return 0
-            except KeyboardInterrupt:
-                print(file=output)
-                return 130
-            
-            if not command:
-                continue
-            if command in {"quit", "exit"}:
-                return 0
-            if command in simple:
-                simple[command]()
-                continue
-            if command.startswith("go "):
-                _cmd_go(command, current_page, do_fetch, push_result, error)
-                continue
-            _cmd_fetch_url(command, do_fetch=do_fetch, push_result=push_result, error=error)
+            command, read_exit = _read_command(input_func, output)
+            if read_exit is not None:
+                return read_exit
+
+            exit_code = _handle_command(
+                command, 
+                simple=simple, 
+                current_page=current_page, 
+                do_fetch=do_fetch, 
+                push_result=push_result, 
+                error=error
+            )
+            if exit_code is not None:
+                return exit_code
     finally:
         _cleanup_jar(jar_path, jar_owned)

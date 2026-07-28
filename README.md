@@ -145,6 +145,7 @@ Inside the REPL:
 ```text
 curler> example.com
 curler> links
+curler> post example.com/api <data>
 curler> go 1
 curler> back
 curler> forward

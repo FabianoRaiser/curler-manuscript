@@ -22,7 +22,7 @@ class ReplTest(unittest.TestCase):
         def fake_input(prompt):
             return next(commands)
 
-        def fake_fetch(url):
+        def fake_fetch(url, **kwargs):
             return FetchResult(
                 url="https://example.com",
                 headers="HTTP/2 200\n\n",
@@ -52,7 +52,7 @@ class ReplTest(unittest.TestCase):
         def fake_input(prompt):
             return next(commands)
 
-        def fake_fetch(url):
+        def fake_fetch(url, **kwargs):
             return FetchResult(
                 url="https://example.com",
                 headers="HTTP/2 200\n\n",
@@ -96,7 +96,7 @@ class ReplTest(unittest.TestCase):
         def fake_input(prompt):
             return next(commands)
 
-        def fake_fetch(url):
+        def fake_fetch(url, **kwargs):
             return FetchResult(
                 url="https://example.com",
                 headers="HTTP/2 200\n\n",
@@ -117,7 +117,7 @@ class ReplTest(unittest.TestCase):
         def fake_input(prompt):
             return next(commands)
 
-        def fake_fetch(url):
+        def fake_fetch(url, **kwargs):
             if url == "https://example.com":
                 return FetchResult(
                     url="https://example.com",
@@ -144,7 +144,7 @@ class ReplTest(unittest.TestCase):
         def fake_input(prompt):
             return next(commands)
 
-        def fake_fetch(url):
+        def fake_fetch(url, **kwargs):
             if url == "https://example.com":
                 return FetchResult(
                     url="https://example.com",
@@ -172,7 +172,7 @@ class ReplTest(unittest.TestCase):
         def fake_input(prompt):
             return next(commands)
 
-        def fake_fetch(url):
+        def fake_fetch(url, **kwargs):
             return FetchResult(
                 url="https://example.com",
                 headers="HTTP/2 200\n\n",
@@ -192,7 +192,7 @@ class ReplTest(unittest.TestCase):
         def fake_input(prompt):
             return next(commands)
 
-        def fake_fetch(url):
+        def fake_fetch(url, **kwargs):
             return FetchResult(
                 url="https://example.com",
                 headers="HTTP/2 200\n\n",
@@ -212,7 +212,7 @@ class ReplTest(unittest.TestCase):
         def fake_input(prompt):
             return next(commands)
 
-        def fake_fetch(url):
+        def fake_fetch(url, **kwargs):
             return FetchResult(
                 url="https://example.com",
                 headers="HTTP/2 200\n\n",
@@ -258,7 +258,7 @@ class ReplTest(unittest.TestCase):
         def fake_input(prompt):
             return next(commands)
 
-        def fake_fetch(url):
+        def fake_fetch(url, **kwargs):
             return FetchResult(
                 url="https://example.com",
                 headers="HTTP/2 200\n\n",
@@ -286,7 +286,7 @@ class ReplTest(unittest.TestCase):
         def fake_input(prompt):
             return next(commands)
 
-        def fake_fetch(url):
+        def fake_fetch(url, **kwargs):
             return FetchResult(
                 url="https://example.com",
                 headers="HTTP/2 200\n\n",
@@ -331,7 +331,60 @@ class ReplTest(unittest.TestCase):
             "https://example.com",
             cookie="/tmp/curler-test-jar.txt",
             cookie_jar="/tmp/curler-test-jar.txt",
+            method=None,
+            data=None,
         )
+
+    def test_repl_post_sends_method_and_data(self):
+        commands = iter(["post example.com/api a=1", "quit"])
+        calls = []
+        def fake_input(prompt):
+            return next(commands)
+        def fake_fetch(url, **kwargs):
+            calls.append((url, kwargs))
+            return FetchResult(
+                url="https://example.com/api",
+                headers="HTTP/2 200\n\n",
+                body="<html><body>ok</body></html>",
+            )
+
+        output = StringIO()
+        code = run_repl(
+            input_func=fake_input,
+            output=output,
+            error=StringIO(),
+            fetch_func=fake_fetch,
+        )
+
+        self.assertEqual(code, 0)
+        self.assertEqual(
+            calls,
+            [("https://example.com/api", {"method": "POST", "data": "a=1"})]
+        )
+        self.assertIn("ok", output.getvalue())
+
+    def test_repl_post_without_data_reports_usage(self):
+        commands = iter(["post example.com/api", "quit"])
+        calls = []
+        def fake_input(prompt):
+            return next(commands)
+        def fake_fetch(url, **kwargs):
+            calls.append((url, kwargs))
+            return FetchResult(
+                url="https://example.com/api",
+                headers="HTTP/2 200\n\n",
+                body="<html><body>ok</body></html>",
+            )
+
+        output = StringIO()
+        error = StringIO()
+        run_repl(
+            input_func=fake_input,
+            output=output,
+            error=error,
+            fetch_func=fake_fetch,
+        )
+        self.assertIn("Usage: post <url> <data>", error.getvalue())
 
 
 if __name__ == "__main__":
