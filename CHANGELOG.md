@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Added
+
+- POST/body via curl: `-X` / `--method`, `--data`, `--data-file` (CLI) e comando `post` no REPL
+- Timeout (`--timeout`, default 30s) e User-Agent (`-A` / `--user-agent`, default `Curler-CLI/<versão>`)
+- Cookies: `-b` / `--cookie`, `-c` / `--cookie-jar`, atalho `--jar`; REPL com jar de sessão, `cookies` e `clear-cookies`
+- Headers de request: `-H` / `--header` (repetível)
+
 ### Changed
 
 - Aviso de SPA: deixa de sugerir Stagecraft/Blockbuster; CSR puro fica fora de escopo (curl-nativo)

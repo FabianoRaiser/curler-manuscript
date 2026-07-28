@@ -96,6 +96,9 @@ Modo Manuscript: `curler --raw URL` ou `pretty` no REPL.
 | `--jar FILE` | Lê e grava cookies no mesmo arquivo (`-b` + `-c`) |
 | `--timeout SECONDS` | Limite da request (default 30; `0` = sem limite) |
 | `-A` / `--user-agent` | User-Agent (default `Curler-CLI/<versão>`) |
+| `-X` / `--method` | Método HTTP (default GET) |
+| `--data DATA` | Body da request (form-urlencoded por default do curl) |
+| `--data-file FILE` | Body a partir de arquivo (`curl --data @FILE`); exclusão mútua com `--data` |
 
 ---
 
@@ -106,11 +109,14 @@ Modo Manuscript: `curler --raw URL` ou `pretty` no REPL.
 | `<url>` | Navega para a URL |
 | `links` | Lista links numerados com URLs |
 | `go <n>` | Segue o link N |
+| `post <url> <data>` | POST com body em uma linha |
 | `back` | Volta no histórico |
 | `forward` | Avança no histórico |
 | `raw` | HTML bruto da página atual |
 | `pretty` | HTML indentado da página atual |
 | `headers` | Response headers |
+| `cookies` | Mostra cookies do jar da sessão |
+| `clear-cookies` | Limpa o jar da sessão |
 | `help` | Ajuda |
 | `quit` / `exit` | Sair |
 
@@ -173,7 +179,7 @@ O fetcher detecta charset em `Content-Type` e `<meta charset>`, com fallback UTF
 - [x] **Paperback** v0.2 — parser, renderer, REPL, histórico, cores
 - [ ] **Hardbound** v0.3 — sessão curl:
   - [x] Headers de request (`-H`)
-  - [ ] POST / body (`-X` / `--data`)
+  - [x] POST / body (`-X` / `--data`, REPL `post`)
   - [x] Cookies / cookie-jar (`-b` / `-c`)
   - [x] Timeout e User-Agent
   - [ ] Salvar resposta (`save` / `--output`)

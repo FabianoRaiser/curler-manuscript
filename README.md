@@ -116,6 +116,15 @@ curler -A 'MeuBot/1.0' example.com
 curler --user-agent 'MeuBot/1.0' example.com
 ```
 
+Send a request body (curl-style `-X` / `--data`). Default Content-Type is curl's form-urlencoded; override with `-H` for JSON:
+
+```bash
+curler -X POST --data 'a=1&b=2' https://httpbin.org/post
+curler --method POST --data '{"a":1}' -H 'Content-Type: application/json' https://httpbin.org/post
+curler --data-file ./payload.txt https://httpbin.org/post
+```
+`--data` and `--data-file` cannot be used together. A URL is required when sending a body. `-X GET` with a body is allowed but prints a warning.
+
 Print only response headers:
 
 ```bash
@@ -187,10 +196,11 @@ curler --cookie-jar ./jar.txt example.com
 curler --cookie ./jar.txt example.com
 curler --timeout 10 example.com
 curler -A 'MeuBot/1.0' example.com
+curler -X POST --data 'a=1' https://httpbin.org/post
 curler
 ```
 
-In the REPL, enter a URL such as `example.com`, then run `links`, `go 1`, `back`, `headers`, `raw`, and `quit`.
+In the REPL, enter a URL such as `example.com`, then run `links`, `go 1`, `post …`, `back`, `headers`, `raw`, and `quit`.
 
 ## Development
 
@@ -222,8 +232,8 @@ Commit the updated `CHANGELOG.md` before tagging. On tag push, the [release work
 
 ## Roadmap
 
-**Hardbound** (next edition) deepens curl — POST body, save — without a headless browser. See [`docs/curler-guide.md`](docs/curler-guide.md) for the edition roadmap.
+**Hardbound** (next edition) deepens curl — save responses — without a headless browser. See [`docs/curler-guide.md`](docs/curler-guide.md) for the edition roadmap.
 
 ## Limitations
 
-Paperback does not execute JavaScript. Client-rendered SPAs often return an empty shell — Curler detects this and warns you; that case stays out of scope (curl shows the HTTP document, not a JS runtime). It does not yet submit forms or save responses to files — those belong to Hardbound. Custom request headers (`-H` / `--header`), cookies (`-b`/`--cookie`, `-c`/`--cookie-jar`), Timeout (`--timeout`) and User-Agent (`-A` / `--user-agent`) are already supported.
+Paperback does not execute JavaScript. Client-rendered SPAs often return an empty shell — Curler detects this and warns you; that case stays out of scope (curl shows the HTTP document, not a JS runtime). It does not yet save responses to files — that belongs to Hardbound. Custom request headers (`-H` / `--header`), cookies (`-b`/`--cookie`, `-c`/`--cookie-jar`), timeout (`--timeout`), User-Agent (`-A` / `--user-agent`), and POST/body (`-X` / `--data`, REPL `post`) are already supported.
