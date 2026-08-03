@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "curler-paperback"
+name = "curler-cli"
 version = "0.2.2"
 description = "A curl-backed CLI browser that parses HTML into readable pages."
 readme = "README.md"
