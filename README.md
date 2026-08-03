@@ -125,6 +125,13 @@ curler --data-file ./payload.txt https://httpbin.org/post
 ```
 `--data` and `--data-file` cannot be used together. A URL is required when sending a body. `-X GET` with a body is allowed but prints a warning.
 
+Write the response to a file (overwrites if it exists) and still print to the terminal. HTML is saved as the parsed readable view; non-HTML keeps the raw body. With `--include-headers`, response headers are written before the content:
+
+```bash
+curler -o ./page.txt example.com
+curler --output ./page.txt --include-headers example.com
+```
+
 Print only response headers:
 
 ```bash
@@ -156,6 +163,8 @@ curler> example.com
 curler> links
 curler> post example.com/api <data>
 curler> go 1
+curler> save ./page.txt
+curler> save --headers ./page.txt
 curler> back
 curler> forward
 curler> headers
@@ -166,6 +175,7 @@ curler> clear-cookies
 curler> help
 curler> quit
 ```
+`save` overwrites the target file. Paths with spaces need quotes: `save "/tmp/my page.txt"`.
 
 ### Parsed output
 
@@ -197,10 +207,11 @@ curler --cookie ./jar.txt example.com
 curler --timeout 10 example.com
 curler -A 'MeuBot/1.0' example.com
 curler -X POST --data 'a=1' https://httpbin.org/post
+curler -o ./page.txt example.com
 curler
 ```
 
-In the REPL, enter a URL such as `example.com`, then run `links`, `go 1`, `post …`, `back`, `headers`, `raw`, and `quit`.
+In the REPL, enter a URL such as `example.com`, then run `links`, `go 1`, `save ./page.txt`, `post …`, `back`, `headers`, `raw`, and `quit`.
 
 ## Development
 
@@ -232,8 +243,8 @@ Commit the updated `CHANGELOG.md` before tagging. On tag push, the [release work
 
 ## Roadmap
 
-**Hardbound** (next edition) deepens curl — save responses — without a headless browser. See [`docs/curler-guide.md`](docs/curler-guide.md) for the edition roadmap.
+Hardbound features (request headers, cookies, POST/body, timeout/UA, save/`--output`) are implemented on top of curl. See [`docs/curler-guide.md`](docs/curler-guide.md) for the edition roadmap.
 
 ## Limitations
 
-Paperback does not execute JavaScript. Client-rendered SPAs often return an empty shell — Curler detects this and warns you; that case stays out of scope (curl shows the HTTP document, not a JS runtime). It does not yet save responses to files — that belongs to Hardbound. Custom request headers (`-H` / `--header`), cookies (`-b`/`--cookie`, `-c`/`--cookie-jar`), timeout (`--timeout`), User-Agent (`-A` / `--user-agent`), and POST/body (`-X` / `--data`, REPL `post`) are already supported.
+Paperback does not execute JavaScript. Client-rendered SPAs often return an empty shell — Curler detects this and warns you; that case stays out of scope (curl shows the HTTP document, not a JS runtime). Saving to a file (`-o` / `--output`, REPL `save`) overwrites the target path. Custom request headers (`-H` / `--header`), cookies (`-b`/`--cookie`, `-c`/`--cookie-jar`), timeout (`--timeout`), User-Agent (`-A` / `--user-agent`), and POST/body (`-X` / `--data`, REPL `post`) are supported.

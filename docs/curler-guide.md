@@ -4,7 +4,7 @@
 
 O Curler é um navegador CLI construído em cima do `curl`. Sem GPU, sem engine JavaScript, sem 300MB de Chromium — só uma conexão TCP, um parser de HTML e a audácia de chamar isso de navegador.
 
-O projeto vem em edições **sempre em cima do curl do sistema** — sem Playwright, sem Selenium, sem Chromium. O **Manuscript** entrega HTML cru. O **Paperback** (v0.2 — **atual**) parseia a marcação em páginas legíveis com navegação no REPL. O **Hardbound** (próxima) aprofunda a sessão HTTP via flags do curl.
+O projeto vem em edições **sempre em cima do curl do sistema** — sem Playwright, sem Selenium, sem Chromium. O **Manuscript** entrega HTML cru. O **Paperback** (v0.2 — **atual**) parseia a marcação em páginas legíveis com navegação no REPL. O **Hardbound** aprofunda a sessão HTTP via flags do curl (headers, cookies, POST, save).
 
 ---
 
@@ -99,6 +99,7 @@ Modo Manuscript: `curler --raw URL` ou `pretty` no REPL.
 | `-X` / `--method` | Método HTTP (default GET) |
 | `--data DATA` | Body da request (form-urlencoded por default do curl) |
 | `--data-file FILE` | Body a partir de arquivo (`curl --data @FILE`); exclusão mútua com `--data` |
+| `-o` / `--output FILE` | Grava a resposta no arquivo (**sobrescreve**) e continua imprimindo no terminal; HTML → vista parseada; com `--include-headers`, headers entram no arquivo |
 
 ---
 
@@ -110,6 +111,7 @@ Modo Manuscript: `curler --raw URL` ou `pretty` no REPL.
 | `links` | Lista links numerados com URLs |
 | `go <n>` | Segue o link N |
 | `post <url> <data>` | POST com body em uma linha |
+| `save [--headers] <path>` | Grava a página atual (**sobrescreve**); HTML → parseado; `--headers` inclui response headers |
 | `back` | Volta no histórico |
 | `forward` | Avança no histórico |
 | `raw` | HTML bruto da página atual |
@@ -142,7 +144,7 @@ curler/
 ├── cli.py           # Entry point CLI
 ├── fetcher.py       # curl subprocess + charset
 ├── parser.py        # HTML → ParsedPage
-├── renderer.py      # format_body, render_page
+├── renderer.py      # format_body, render_page, build_save_text
 ├── style.py         # ANSI Stylizer
 ├── history.py       # back/forward
 ├── formatter.py     # --pretty (Manuscript)
@@ -177,10 +179,10 @@ O fetcher detecta charset em `Content-Type` e `<meta charset>`, com fallback UTF
 
 - [x] **Manuscript** v0.1 — curl puro, HTML bruto
 - [x] **Paperback** v0.2 — parser, renderer, REPL, histórico, cores
-- [ ] **Hardbound** v0.3 — sessão curl:
+- [x] **Hardbound** v0.3 — sessão curl:
   - [x] Headers de request (`-H`)
   - [x] POST / body (`-X` / `--data`, REPL `post`)
   - [x] Cookies / cookie-jar (`-b` / `-c`)
   - [x] Timeout e User-Agent
-  - [ ] Salvar resposta (`save` / `--output`)
+  - [x] Salvar resposta (`save` / `--output`)
 - [x] ~~Stagecraft / Blockbuster (headless)~~ — **rejeitados** ([ADR 0002](decisoes/0002-sem-headless.md))
