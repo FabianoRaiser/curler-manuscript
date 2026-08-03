@@ -85,3 +85,31 @@ def format_body(
     page = parse_html(result.body, base_url=result.url)
     sty = Stylizer.auto(stream=output, color=color)
     return render_page(page, show_links_hint=show_links_hint, stylizer=sty)
+
+
+def looks_like_html(headers: str, body: str) -> bool:
+    for line in headers.splitlines():
+        if line.lower().startswith("content-type:") and "html" in line.lower():
+            return True
+    start = body.lstrip()[:64].lower()
+    return start.startswith(("<!doctype html", "<html"))
+
+
+def build_save_text(
+    *,
+    url: str,
+    headers: str,
+    body: str,
+    include_headers: bool = False,
+) -> str:
+    """Build a text for saving a fetch result on file."""
+    if looks_like_html(headers, body):
+        page = parse_html(body, base_url=url)
+        content = render_page(page, stylizer=Stylizer(False))
+    else:
+        content = body
+    parts: list[str] = []
+    if include_headers:
+        parts.append(headers.rstrip("\n") + "\n\n")
+    parts.append(content)
+    return "".join(parts)

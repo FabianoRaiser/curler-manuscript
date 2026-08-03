@@ -1,5 +1,7 @@
+import tempfile
 import unittest
 from io import StringIO
+from pathlib import Path
 
 from curler.fetcher import FetchResult
 from curler.repl import run_repl
@@ -385,6 +387,100 @@ class ReplTest(unittest.TestCase):
             fetch_func=fake_fetch,
         )
         self.assertIn("Usage: post <url> <data>", error.getvalue())
+
+
+    def test_repl_save_writes_parsed_html(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = str(Path(tmp) / "page.txt")
+            commands = iter(["example.com", f"save {path}", "quit"])
+
+            def fake_input(prompt):
+                return next(commands)
+
+            def fake_fetch(url, **kwargs):
+                return FetchResult(
+                    url="https://example.com",
+                    headers="HTTP/2 200\nContent-Type: text/html\n\n",
+                    body="<html><head><title>Hi</title></head><body><p>Hello</p></body></html>",
+                )
+
+            output = StringIO()
+            code = run_repl(
+                input_func=fake_input,
+                output=output,
+                error=StringIO(),
+                fetch_func=fake_fetch,
+            )
+
+            self.assertEqual(code, 0)
+            self.assertIn(f"Saved on {path}", output.getvalue())
+            text = Path(path).read_text(encoding="utf-8")
+            self.assertIn("Hi", text)
+            self.assertIn("Hello", text)
+            self.assertNotIn("<html>", text)
+
+
+    def test_repl_save_without_page_reports_error(self):
+        commands = iter(["save /tmp/nope.html", "quit"])
+        
+        def fake_input(prompt):
+            return next(commands)
+
+        error = StringIO()
+        run_repl(input_func=fake_input, error=error)
+        self.assertIn("No page loaded.", error.getvalue())   
+
+
+    def test_repl_save_includes_headers_when_flag_set(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = str(Path(tmp) / "out.txt")
+            commands = iter(["example.com", f"save --headers {path}", "quit"])
+
+            def fake_input(prompt):
+                return next(commands)
+
+            def fake_fetch(url, **kwargs):
+                return FetchResult(
+                    url="https://example.com",
+                    headers="HTTP/2 200\nContent-Type: text/html\n\n",
+                    body="<html><head><title>T</title></head><body>x</body></html>",
+                )
+
+            run_repl(
+                input_func=fake_input,
+                output=StringIO(),
+                error=StringIO(),
+                fetch_func=fake_fetch,
+            )
+            text = Path(path).read_text(encoding="utf-8")
+            self.assertTrue(text.startswith("HTTP/2 200"))
+            self.assertIn("T", text)
+
+
+    def test_repl_save_reports_oserror(self):
+        """ Diretório que não existe  -> write_text fails"""
+        bad = "/tmp/curler-no-such-dir/out.txt"
+        commands = iter(["example.com", f"save {bad}", "quit"])
+
+        def fake_input(prompt):
+            return next(commands)
+
+        def fake_fetch(url, **kwargs):
+            return FetchResult(
+            url="https://example.com",
+            headers="HTTP/2 200\nContent-Type: text/html\n\n",
+            body="<html><body>x</body></html>",
+        )
+
+        error = StringIO()
+        code = run_repl(
+            input_func=fake_input,
+            output=StringIO(),
+            error=error,
+            fetch_func=fake_fetch,
+        )
+        self.assertEqual(code, 0) # REPL continua
+        self.assertIn("curler:", error.getvalue())
 
 
 if __name__ == "__main__":

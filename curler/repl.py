@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import shlex
 import sys
 import tempfile
 from collections.abc import Callable
@@ -12,24 +13,25 @@ from .fetcher import FetchError, FetchResult, fetch
 from .formatter import format_html
 from .history import History, HistoryEntry
 from .parser import parse_html
-from .renderer import format_body
+from .renderer import build_save_text, format_body
+from .style import Stylizer
 from .url import UrlError, normalize_url
 
 HELP_TEXT = """Commands:
-  <url>                 Fetch a URL and print a readable page
-  go <n>                Follow link number N from the current page
-  links                 List links on the current page
-  post <url> <data>     Post data to a URL
-  back                  Go back in history
-  forward               Go forward in history
-  headers               Show headers from the current page
-  raw                   Reprint the raw HTML of the current page
-  pretty                Reprint the current page with readable HTML indentation
-  cookies               Show cookies in the session jar
-  clear-cookies         Clear the session cookie jar
-  help                  Show this help
-  quit                  Exit Curler
-  exit                  Exit Curler
+  <url>                         Fetch a URL and print a readable page
+  go <n>                        Follow link number N from the current page
+  links                         List links on the current page
+  post <url> <data>             Post data to a URL
+  save [--headers] <path>       Save current page to a file (overwrites)
+  back                          Go back in history
+  forward                       Go forward in history
+  headers                       Show headers from the current page
+  raw                           Reprint the raw HTML of the current page
+  pretty                        Reprint the current page with readable HTML indentation
+  cookies                       Show cookies in the session jar
+  clear-cookies                 Clear the session cookie jar
+  help                          Show this help
+  quit/exit                     Exit Curler
 """
 
 
@@ -183,6 +185,44 @@ def _cmd_post(command, do_fetch, push_result, error: TextIO) -> None:
     push_result(result)
 
 
+def _cmd_save(command: str, history: History, output: TextIO, error: TextIO) -> None:
+    entry = _require_page(history, error)
+    if entry is None:
+        return
+        
+    try:
+        parts = shlex.split(command)
+    except ValueError as exc:
+        print(f"curler: {exc}", file=error)
+        return
+    
+    include_headers = False
+    args = parts[1:]
+    if args and args[0] == "--headers":
+        include_headers = True
+        args = args[1:]
+
+    if len(args) != 1:
+        print("Usage: save [--headers] <path>", file=error)
+        return
+
+    path = args[0]
+    text = build_save_text(
+        url=entry.url,
+        headers=entry.headers,
+        body=entry.body,
+        include_headers=include_headers,
+    )
+    try:
+        Path(path).write_text(text, encoding="utf-8")
+    except OSError as exc:
+        print(f"curler: {exc}", file=error)
+        return
+    
+    sty = Stylizer.auto(stream=output)
+    print(sty.bold(f"Saved on {path}"), file=output)
+
+
 def _handle_command(
     command: str,
     *,
@@ -190,6 +230,8 @@ def _handle_command(
     current_page,
     do_fetch,
     push_result,
+    history: History,
+    output: TextIO,
     error: TextIO,
 ) -> int | None:
     """Retorna código de saída se deve encerrar; None se deve continuar."""
@@ -205,6 +247,9 @@ def _handle_command(
         return None
     if command.startswith("post "):
         _cmd_post(command, do_fetch, push_result, error)
+        return None
+    if command == "save" or command.startswith("save "):
+        _cmd_save(command, history, output, error)
         return None
     _cmd_fetch_url(command, do_fetch=do_fetch, push_result=push_result, error=error)
     return None
@@ -293,7 +338,9 @@ def run_repl(
                 simple=simple, 
                 current_page=current_page, 
                 do_fetch=do_fetch, 
-                push_result=push_result, 
+                push_result=push_result,
+                history=history,
+                output=output,
                 error=error
             )
             if exit_code is not None:
