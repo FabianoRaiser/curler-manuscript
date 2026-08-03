@@ -1,4 +1,4 @@
-"""Navigation history for Curler Paperback."""
+"""Navigation history for Curler."""
 
 from __future__ import annotations
 

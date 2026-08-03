@@ -1,4 +1,4 @@
-"""Terminal rendering for Curler Paperback."""
+"""Terminal rendering for Curler."""
 
 from __future__ import annotations
 

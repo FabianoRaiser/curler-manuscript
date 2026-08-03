@@ -1,8 +1,8 @@
-# Curler Paperback
+# Curler
 
 [![CI](https://github.com/FabianoRaiser/curler-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/FabianoRaiser/curler-cli/actions/workflows/ci.yml)
 
-Curler Paperback is the second edition of Curler: a command-line browser backed by the system `curl`. It fetches a URL, follows redirects, parses the HTML, and prints a readable page with title, text, and inline link references (`[1]`, `[2]`, …). Run `links` in the REPL to see full URLs.
+Curler is a command-line browser backed by the system `curl`. It fetches a URL, follows redirects, parses the HTML, and prints a readable page with title, text, and inline link references (`[1]`, `[2]`, …). Run `links` in the REPL to see full URLs.
 
 No JavaScript. No headless browser. Just the document — interpreted enough to read and navigate.
 
@@ -58,7 +58,7 @@ curler example.com
 curler https://example.com
 ```
 
-Print the raw HTML body (Manuscript-style):
+Print the raw HTML body:
 
 ```bash
 curler --raw example.com
@@ -150,7 +150,7 @@ Print the body with readable HTML indentation:
 curler --pretty example.com
 ```
 
-Start the interactive Paperback shell:
+Start the interactive shell:
 
 ```bash
 curler
@@ -243,8 +243,8 @@ Commit the updated `CHANGELOG.md` before tagging. On tag push, the [release work
 
 ## Roadmap
 
-Hardbound features (request headers, cookies, POST/body, timeout/UA, save/`--output`) are implemented on top of curl. See [`docs/curler-guide.md`](docs/curler-guide.md) for the edition roadmap.
+See [`docs/curler-guide.md`](docs/curler-guide.md) for the edition roadmap (Manuscript → Paperback → Hardbound).
 
 ## Limitations
 
-Paperback does not execute JavaScript. Client-rendered SPAs often return an empty shell — Curler detects this and warns you; that case stays out of scope (curl shows the HTTP document, not a JS runtime). Saving to a file (`-o` / `--output`, REPL `save`) overwrites the target path. Custom request headers (`-H` / `--header`), cookies (`-b`/`--cookie`, `-c`/`--cookie-jar`), timeout (`--timeout`), User-Agent (`-A` / `--user-agent`), and POST/body (`-X` / `--data`, REPL `post`) are supported.
+Curler does not execute JavaScript. Client-rendered SPAs often return an empty shell — Curler detects this and warns you; that case stays out of scope (curl shows the HTTP document, not a JS runtime). Saving to a file (`-o` / `--output`, REPL `save`) overwrites the target path. Custom request headers (`-H` / `--header`), cookies (`-b`/`--cookie`, `-c`/`--cookie-jar`), timeout (`--timeout`), User-Agent (`-A` / `--user-agent`), and POST/body (`-X` / `--data`, REPL `post`) are supported.

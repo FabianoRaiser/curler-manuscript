@@ -8,6 +8,6 @@ alwaysApply: false
 
 - `format_html()` apenas reindenta markup — **não** interpreta conteúdo da página
 - Usa `HTMLParser` da stdlib; respeite `VOID_ELEMENTS`
-- Sem dependências externas (BeautifulSoup é Paperback)
+- Sem dependências externas (BeautifulSoup fica no parser)
 - HTML vazio → string vazia
 - Testes cobrem tags aninhadas, void elements e entidades

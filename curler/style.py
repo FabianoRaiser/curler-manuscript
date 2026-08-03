@@ -1,4 +1,4 @@
-"""ANSI styling helpers for Curler Paperback."""
+"""ANSI styling helpers for Curler."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""HTML parsing for Curler Paperback."""
+"""HTML parsing for Curler."""
 
 from __future__ import annotations
 

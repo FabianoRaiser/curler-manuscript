@@ -4,7 +4,7 @@
 
 O Curler é um navegador CLI construído em cima do `curl`. Sem GPU, sem engine JavaScript, sem 300MB de Chromium — só uma conexão TCP, um parser de HTML e a audácia de chamar isso de navegador.
 
-O projeto vem em edições **sempre em cima do curl do sistema** — sem Playwright, sem Selenium, sem Chromium. O **Manuscript** entrega HTML cru. O **Paperback** (v0.2 — **atual**) parseia a marcação em páginas legíveis com navegação no REPL. O **Hardbound** aprofunda a sessão HTTP via flags do curl (headers, cookies, POST, save).
+O **Curler** é o produto atual — sempre em cima do curl do sistema, sem Playwright, sem Selenium, sem Chromium. Evoluiu em edições: **Manuscript** (HTML cru), **Paperback** (parser + REPL) e **Hardbound** (headers, cookies, POST, save).
 
 ---
 
@@ -20,7 +20,7 @@ Filosofia: o Curler lê o **documento HTTP** que o servidor envia. Renderizar SP
 
 ---
 
-## Arquitetura (Paperback v0.2)
+## Arquitetura
 
 ```
 [ Input do usuário ]
@@ -76,7 +76,7 @@ Read the Docs [1] or visit our Blog [2].
 - **Cores ANSI** em terminal (links azuis, headings destacados); desligadas com `--no-color`, `NO_COLOR` ou pipe
 - **`links`** no REPL lista URLs completas
 
-Modo Manuscript: `curler --raw URL` ou `pretty` no REPL.
+HTML cru: `curler --raw URL` ou `pretty` no REPL.
 
 ---
 
@@ -147,7 +147,7 @@ curler/
 ├── renderer.py      # format_body, render_page, build_save_text
 ├── style.py         # ANSI Stylizer
 ├── history.py       # back/forward
-├── formatter.py     # --pretty (Manuscript)
+├── formatter.py     # --pretty
 ├── repl.py          # REPL interativo
 └── url.py           # normalize_url
 tests/

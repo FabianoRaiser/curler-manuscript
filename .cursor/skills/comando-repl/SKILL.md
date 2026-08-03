@@ -1,9 +1,8 @@
 ---
 name: comando-repl
 description: >
-  Passo a passo para adicionar um novo comando ao REPL interativo do Curler
-  Paperback. Use quando o pedido for criar comando tipo headers, raw, pretty,
-  post, save.
+  Passo a passo para adicionar um novo comando ao REPL interativo do Curler.
+  Use quando o pedido for criar comando tipo headers, raw, pretty, post, save.
 ---
 
 # Novo comando REPL

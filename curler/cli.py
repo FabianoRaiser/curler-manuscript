@@ -1,4 +1,4 @@
-"""Command line interface for Curler Paperback."""
+"""Command line interface for Curler."""
 
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ from .url import UrlError, normalize_url
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="curler",
-        description="Curler Paperback: fetch a URL with curl and print a readable page.",
+        description="Curler: fetch a URL with curl and print a readable page.",
     )
     parser.add_argument("url", nargs="?", help="URL to fetch")
     parser.add_argument(

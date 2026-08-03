@@ -1,4 +1,4 @@
-"""Interactive Paperback shell."""
+"""Interactive Curler shell."""
 
 from __future__ import annotations
 
@@ -274,7 +274,7 @@ def run_repl(
     fetch_func: FetchFunc | None = None,
     cookie_jar: str | None = None,
 ) -> int:
-    """Run the Curler Paperback REPL."""
+    """Run the Curler REPL."""
     history = History()
     jar_path, jar_owned = _session_jar(cookie_jar)
 
@@ -293,7 +293,7 @@ def run_repl(
             )
         
     do_fetch = fetch_func if fetch_func is not None else default_fetch
-    print("Curler Paperback. Type help for commands.", file=output)
+    print("Curler. Type help for commands.", file=output)
 
     def current_page():
         entry = history.current

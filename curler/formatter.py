@@ -1,4 +1,4 @@
-"""Readable HTML formatting for Manuscript."""
+"""Readable HTML formatting for --pretty."""
 
 from __future__ import annotations
 

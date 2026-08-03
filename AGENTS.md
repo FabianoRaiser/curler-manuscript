@@ -1,6 +1,6 @@
-# Curler Paperback
+# Curler
 
-CLI que busca URLs via `curl`, parseia HTML com BeautifulSoup e imprime páginas legíveis no terminal. Edição **Paperback** (v0.2): links inline, navegação REPL, cores ANSI. Próxima edição: **Hardbound** (sessão curl). Filosofia: **100% curl-nativo** — sem Playwright/Selenium ([ADR 0002](docs/decisoes/0002-sem-headless.md)).
+CLI que busca URLs via `curl`, parseia HTML com BeautifulSoup e imprime páginas legíveis no terminal. Filosofia: **100% curl-nativo** — sem Playwright/Selenium ([ADR 0002](docs/decisoes/0002-sem-headless.md)). Edições no roadmap: Manuscript → Paperback → Hardbound.
 
 ## Stack
 
@@ -29,7 +29,7 @@ CLI que busca URLs via `curl`, parseia HTML com BeautifulSoup e imprime páginas
 | `curler/history.py` | Pilhas back/forward |
 | `curler/formatter.py` | Indentação HTML (`--pretty` / REPL `pretty`) |
 | `curler/cli.py` | Flags CLI, modo direto |
-| `curler/repl.py` | Shell interativo Paperback |
+| `curler/repl.py` | Shell interativo |
 
 ## Convenções
 

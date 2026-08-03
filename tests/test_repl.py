@@ -39,7 +39,7 @@ class ReplTest(unittest.TestCase):
         )
 
         self.assertEqual(code, 0)
-        self.assertIn("Curler Paperback.", output.getvalue())
+        self.assertIn("Curler.", output.getvalue())
         self.assertIn("Home", output.getvalue())
         self.assertIn("Welcome", output.getvalue())
         self.assertIn("About [1]", output.getvalue())
