@@ -1,5 +1,7 @@
+import tempfile
 import unittest
 from io import StringIO
+from pathlib import Path
 from unittest.mock import patch
 
 import curler.cli
@@ -403,6 +405,70 @@ class CliTest(unittest.TestCase):
 
         self.assertEqual(code, 0)
         self.assertIn("warning: GET with a request body", error.getvalue())
+
+    
+    def test_output_writes_file_and_still_prints(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = str(Path(tmp) / "out.txt")
+            with patch(
+                "curler.cli.fetch",
+                return_value=FetchResult(
+                    url="https://example.com",
+                    headers="HTTP/2 200\nContent-Type: text/html\n\n",
+                    body="<html><head><title>Hi</title></head><body><p>Hello</p></body></html>",
+                ),
+            ):
+                output = StringIO()
+                code = curler.cli.main(
+                    ["-o", path, "example.com"],
+                    output=output,
+                    error=StringIO(),
+                )
+            self.assertEqual(code, 0)
+            self.assertIn("Hello", output.getvalue())
+            self.assertIn(f"Saved on {path}", output.getvalue())
+            text = Path(path).read_text(encoding="utf-8")
+            self.assertIn("Hi", text)
+            self.assertNotIn("<html>", text)
+
+
+    def test_output_with_include_headers_saves_headers_block(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = str(Path(tmp) / "out.txt")
+            with patch(
+                "curler.cli.fetch",
+                return_value=FetchResult(
+                    url="https://example.com",
+                    headers="HTTP/2 200\nContent-Type: text/html\n\n",
+                    body="<html><head><title>Hi</title></head><body><p>Hello</p></body></html>",
+                ),
+            ):
+                output = StringIO()
+                code = curler.cli.main(
+                    ["-o", path, "--include-headers", "example.com"],
+                    output=output,
+                    error=StringIO(),
+                )
+                self.assertEqual(code, 0)
+                self.assertIn("Hello", output.getvalue())
+                self.assertIn(f"Saved on {path}", output.getvalue())
+                text = Path(path).read_text(encoding="utf-8")
+                self.assertIn("Hi", text)
+                self.assertIn("HTTP/2 200", text)
+                self.assertNotIn("<html>", text)
+    
+
+    def test_output_without_url_errors(self):
+        stderr = StringIO()
+        with patch("sys.stderr", stderr):
+            with self.assertRaises(SystemExit):
+                curler.cli.main(
+                    ["-o", "out.txt"],
+                    output=StringIO(),
+                    error=StringIO(),
+                )
+        self.assertIn("URL is required when using -o/--output", stderr.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()

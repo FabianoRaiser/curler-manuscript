@@ -5,12 +5,14 @@ from __future__ import annotations
 import argparse
 import sys
 from collections.abc import Sequence
+from pathlib import Path
 from typing import TextIO
 
 from . import __version__
 from .fetcher import DEFAULT_TIMEOUT, DEFAULT_USER_AGENT, FetchError, fetch
-from .renderer import format_body
+from .renderer import build_save_text, format_body
 from .repl import run_repl
+from .style import Stylizer
 from .url import UrlError, normalize_url
 
 
@@ -105,6 +107,12 @@ def build_parser() -> argparse.ArgumentParser:
         metavar="FILE",
         help="read request body from FILE (curl --data @FILE)",
     )
+    parser.add_argument(
+        "-o",
+        "--output",
+        metavar="FILE",
+        help="write response to FILE (overwrites); still prints to the terminal",
+    )
     return parser
 
 
@@ -147,6 +155,8 @@ def main(
     if args.headers and args.pretty:
         parser.error("--headers and --pretty cannot be used together")
     args_data_warnings_and_errors(args, parser, error)
+    if args.output is not None and args.url is None:
+        parser.error("URL is required when using -o/--output")
 
     if args.url is None:
         return run_repl(output=output, error=error)
@@ -194,6 +204,21 @@ def main(
         print(body, end="", file=output)
     else:
         print(body, end="", file=output)
+
+    if args.output is not None:
+        text = build_save_text(
+            url=result.url,
+            headers=result.headers,
+            body=result.body,
+            include_headers=args.include_headers,
+        )
+        try:
+            Path(args.output).write_text(text, encoding="utf-8")
+        except OSError as exc:
+            print(f"curler: {exc}", file=error)
+            return 1
+        sty = Stylizer.auto(stream=output, color=False if args.no_color else None)
+        print(sty.bold(f"Saved on {args.output}"), file=output)
 
     return 0
 
