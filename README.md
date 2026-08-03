@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/FabianoRaiser/curler-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/FabianoRaiser/curler-cli/actions/workflows/ci.yml)
 
+**Language:** English | [Português (Brasil)](docs/pt-BR/README.md)
+
 Curler is a command-line browser backed by the system `curl`. It fetches a URL, follows redirects, parses the HTML, and prints a readable page with title, text, and inline link references (`[1]`, `[2]`, …). Run `links` in the REPL to see full URLs.
 
 No JavaScript. No headless browser. Just the document — interpreted enough to read and navigate.
@@ -26,6 +28,12 @@ source .venv/bin/activate   # Windows: .venv\Scripts\activate
 
 # install the CLI in editable mode
 pip install -e .
+```
+
+From PyPI (when published):
+
+```bash
+pip install curler-cli
 ```
 
 If `python3 -m venv .venv` fails, install the venv module first:
@@ -112,8 +120,8 @@ curler --timeout 0 example.com
 Set the User-Agent (default: `Curler-CLI/<version>`):
 
 ```bash
-curler -A 'MeuBot/1.0' example.com
-curler --user-agent 'MeuBot/1.0' example.com
+curler -A 'MyBot/1.0' example.com
+curler --user-agent 'MyBot/1.0' example.com
 ```
 
 Send a request body (curl-style `-X` / `--data`). Default Content-Type is curl's form-urlencoded; override with `-H` for JSON:
@@ -205,7 +213,7 @@ curler --pretty example.com
 curler --cookie-jar ./jar.txt example.com
 curler --cookie ./jar.txt example.com
 curler --timeout 10 example.com
-curler -A 'MeuBot/1.0' example.com
+curler -A 'MyBot/1.0' example.com
 curler -X POST --data 'a=1' https://httpbin.org/post
 curler -o ./page.txt example.com
 curler
@@ -243,7 +251,7 @@ Commit the updated `CHANGELOG.md` before tagging. On tag push, the [release work
 
 ## Roadmap
 
-See [`docs/curler-guide.md`](docs/curler-guide.md) for the edition roadmap (Manuscript → Paperback → Hardbound).
+See [`docs/pt-BR/curler-guide.md`](docs/pt-BR/curler-guide.md) for the edition roadmap (Manuscript → Paperback → Hardbound).
 
 ## Limitations
 

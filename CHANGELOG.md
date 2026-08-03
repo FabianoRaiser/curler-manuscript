@@ -12,6 +12,8 @@
 
 ### Changed
 
+- Pacote PyPI renomeado de `curler-paperback` para `curler-cli`
+- Documentação: README canônico em inglês; tradução em `docs/pt-BR/`
 - Aviso de SPA: deixa de sugerir Stagecraft/Blockbuster; CSR puro fica fora de escopo (curl-nativo)
 - Roadmap e docs: próxima edição é Hardbound (sessão curl); headless rejeitado (ADR 0002)
 

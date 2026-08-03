@@ -37,5 +37,5 @@ Issues Linear CRU-38 e CRU-39 foram canceladas sob esta decisão.
 ## Referências
 
 - ADR 0001 — curl via subprocess
-- `docs/curler-guide.md` — tabela de edições e roadmap
+- `docs/pt-BR/curler-guide.md` — tabela de edições e roadmap
 - Linear: CRU-38, CRU-39 (canceladas), milestone Hardbound v0.3

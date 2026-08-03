@@ -21,7 +21,7 @@ Siga exatamente esta ordem:
    (patch `sys.stderr` se `parser.error` imprimir usage).
 5. Se `fetcher` mudou, adicione testes em `tests/test_fetcher.py` com mock de subprocess
    (assert nos args do curl: `-X`, `--data`, `--data @file`, etc.).
-6. Atualize `README.md` (exemplo de uso + Manual Check) e `docs/curler-guide.md` (tabela de flags).
+6. Atualize `README.md` e `docs/pt-BR/README.md` (exemplo de uso + Manual Check) e `docs/pt-BR/curler-guide.md` (tabela de flags).
 7. Se for user-facing, acrescente bullet em `CHANGELOG.md` → `[Unreleased]` → `Added`.
 8. Rode `python -m unittest discover -s tests` e `ruff check .`. Só então finalize.
 

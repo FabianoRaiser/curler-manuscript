@@ -16,7 +16,7 @@ O **Curler** é o produto atual — sempre em cima do curl do sistema, sem Playw
 | **Paperback** | curl + BeautifulSoup | ~15MB | Não — avisa o usuário |
 | **Hardbound** | curl (headers, POST, cookies, save, …) | ~15MB | Não — fora de escopo |
 
-Filosofia: o Curler lê o **documento HTTP** que o servidor envia. Renderizar SPA client-side exige motor JS e desvirtua o produto — ver [ADR 0002](decisoes/0002-sem-headless.md).
+Filosofia: o Curler lê o **documento HTTP** que o servidor envia. Renderizar SPA client-side exige motor JS e desvirtua o produto — ver [ADR 0002](../decisoes/0002-sem-headless.md).
 
 ---
 
@@ -185,4 +185,4 @@ O fetcher detecta charset em `Content-Type` e `<meta charset>`, com fallback UTF
   - [x] Cookies / cookie-jar (`-b` / `-c`)
   - [x] Timeout e User-Agent
   - [x] Salvar resposta (`save` / `--output`)
-- [x] ~~Stagecraft / Blockbuster (headless)~~ — **rejeitados** ([ADR 0002](decisoes/0002-sem-headless.md))
+- [x] ~~Stagecraft / Blockbuster (headless)~~ — **rejeitados** ([ADR 0002](../decisoes/0002-sem-headless.md))

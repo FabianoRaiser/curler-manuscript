@@ -19,7 +19,7 @@ Siga exatamente esta ordem:
 6. Persistência de resposta: reutilize `build_save_text` em `renderer.py` (não reimplementar).
 7. Escreva testes em `tests/test_repl.py` com `input_func` e `fetch_func` mockados
    (`fake_fetch(url, **kwargs)`); I/O de arquivo com `tempfile.TemporaryDirectory`.
-8. Atualize `README.md` na seção do REPL e `docs/curler-guide.md` (tabela de comandos).
+8. Atualize `README.md` e `docs/pt-BR/README.md` na seção do REPL e `docs/pt-BR/curler-guide.md` (tabela de comandos).
 9. Rode `python -m unittest discover -s tests` e `ruff check .`. Só então finalize.
 
 Mantenha `fetch_func` e `input_func` injetáveis para testes sem rede.

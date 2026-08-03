@@ -11,7 +11,7 @@ CLI que busca URLs via `curl`, parseia HTML com BeautifulSoup e imprime páginas
 
 ## Comandos
 
-- Instalar: `pip install -e .`
+- Instalar: `pip install -e .` (pacote PyPI: `curler-cli`)
 - Dev: `pip install -e ".[dev]"`
 - Testes: `python -m unittest discover -s tests`
 - Lint: `ruff check .`
@@ -37,13 +37,17 @@ CLI que busca URLs via `curl`, parseia HTML com BeautifulSoup e imprime páginas
 - `FetchResult` / `ParsedPage` são frozen dataclasses
 - Testes unitários com mock; integração local em `tests/test_integration.py` (curl real)
 - Commits: `feat|fix|docs(escopo): descrição` em português, imperativo
+- Strings do CLI/REPL (prints, HELP, erros): sempre em **inglês**
+
+## Documentação (i18n)
+
+- Locale padrão do repositório: **en** — [`README.md`](README.md)
+- Traduções: `docs/<locale>/` (hoje: [`docs/pt-BR/`](docs/pt-BR/))
+- Guia longo (pt-BR): [`docs/pt-BR/curler-guide.md`](docs/pt-BR/curler-guide.md)
+- Decisões (ADRs): [`docs/decisoes/`](docs/decisoes/)
+- Pacote PyPI: `curler-cli` (entry point CLI: `curler`)
 
 ## Antes de dizer "pronto"
 
 - `python -m unittest discover -s tests` verde
 - `ruff check .` verde
-
-## Documentação
-
-- Guia completo: `docs/curler-guide.md`
-- Decisões: `docs/decisoes/`
