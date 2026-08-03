@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-08-03
+
 ### Added
 
 - Salvar resposta: `-o` / `--output` (CLI) e `save [--headers] <path>` (REPL); HTML → vista parseada; sobrescreve o arquivo
@@ -14,8 +16,9 @@
 
 - Pacote PyPI renomeado de `curler-paperback` para `curler-cli`
 - Documentação: README canônico em inglês; tradução em `docs/pt-BR/`
+- Branding unificado como Curler (sem sufixo Paperback na UI)
 - Aviso de SPA: deixa de sugerir Stagecraft/Blockbuster; CSR puro fica fora de escopo (curl-nativo)
-- Roadmap e docs: próxima edição é Hardbound (sessão curl); headless rejeitado (ADR 0002)
+- Roadmap: edição Hardbound (sessão curl) concluída; headless rejeitado (ADR 0002)
 
 ## [0.2.2] - 2026-07-06
 

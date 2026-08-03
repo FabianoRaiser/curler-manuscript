@@ -244,7 +244,7 @@ git cliff --unreleased
 Generate a release section locally (does not overwrite `[0.1.0]` — use `--prepend`):
 
 ```bash
-git cliff --latest --tag v0.2.2 --prepend CHANGELOG.md
+git cliff --latest --tag v0.3.0 --prepend CHANGELOG.md
 ```
 
 Commit the updated `CHANGELOG.md` before tagging. On tag push, the [release workflow](.github/workflows/release.yml) runs git-cliff for the GitHub Release notes only (no repo commit — tag checkout is detached HEAD).
